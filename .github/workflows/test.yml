@@ -1,0 +1,31 @@
+name: Test build
+
+# Runs on pull requests, and is called by build.yml before it publishes.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - run: docker build --pull --tag test .
+
+      - name: Check that it starts
+        run: |
+          docker run -d --name test -p 8080:80 test
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/healthcheck \
+            || { docker logs test; exit 1; }
+
+      - run: docker save test | gzip > image.tar.gz
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 1

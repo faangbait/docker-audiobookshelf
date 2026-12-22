@@ -1,4 +1,4 @@
-name: Build image
+name: Publish image
 
 on:
   push:
@@ -12,16 +12,24 @@ env:
   IMAGE: docker.io/${{ vars.DOCKERHUB_USERNAME }}/audiobookshelf:latest
 
 jobs:
-  build:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  push:
+    needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+
+      - run: docker load --input image.tar.gz
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - run: docker build --pull --tag "${IMAGE}" .
+      - run: docker tag test "${IMAGE}"
 
       - run: docker push "${IMAGE}"
