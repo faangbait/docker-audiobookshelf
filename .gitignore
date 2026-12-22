@@ -1,0 +1,2 @@
+# keep s6-rc.d, which a global *.d ignore rule would drop
+!*.d
