@@ -65,7 +65,7 @@ RUN \
 
 # environment settings
 ENV NODE_ENV="production" \
-  PORT="80" \
+  PORT="13378" \
   SOURCE="docker" \
   CONFIG_PATH="/config" \
   METADATA_PATH="/metadata" \
@@ -79,5 +79,5 @@ ENV NODE_ENV="production" \
 COPY root/ /
 
 # ports and volumes
-EXPOSE 80
+EXPOSE 13378
 VOLUME /config /metadata

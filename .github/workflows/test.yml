@@ -18,7 +18,7 @@ jobs:
 
       - name: Check that it starts
         run: |
-          docker run -d --name test -p 8080:80 test
+          docker run -d --name test -p 8080:13378 test
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/healthcheck \
             || { docker logs test; exit 1; }
 
